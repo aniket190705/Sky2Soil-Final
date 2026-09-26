@@ -9,6 +9,8 @@ import Alerts from "./pages/Alerts";
 import Simulator from "./pages/Simulator";
 import FloatingVoiceAssistant from "./components/FloatingVoiceAssistant";
 import { getLatestPrediction, getLatestSensor, subscribeToStatus, checkBackendStatus } from "./lib/api";
+// DEV ONLY — remove before production build
+import ChatbotTest from "./components/ChatbotTest";
 
 const pages = {
   dashboard: Dashboard,
@@ -17,7 +19,9 @@ const pages = {
   prediction: Prediction,
   recommendations: Recommendations,
   alerts: Alerts,
-  simulator: Simulator
+  simulator: Simulator,
+  // DEV ONLY — navigate to "test-chatbot" to open the offline chatbot tester
+  ...(import.meta.env.DEV ? { "test-chatbot": ChatbotTest } : {})
 };
 
 export default function App() {
@@ -151,6 +155,21 @@ export default function App() {
         <ActivePage appData={appData} />
       </AppShell>
       <FloatingVoiceAssistant appData={appData} />
+      {/* DEV ONLY — floating button to open chatbot tester. Remove before production. */}
+      {import.meta.env.DEV && (
+        <button
+          onClick={() => setActivePage(activePage === "test-chatbot" ? "dashboard" : "test-chatbot")}
+          style={{
+            position: "fixed", bottom: "80px", right: "16px", zIndex: 9999,
+            background: activePage === "test-chatbot" ? "#ef4444" : "#22c55e",
+            color: "#000", border: "none", borderRadius: "24px",
+            padding: "8px 14px", fontSize: "12px", fontWeight: "bold",
+            cursor: "pointer", boxShadow: "0 4px 12px rgba(0,0,0,0.4)"
+          }}
+        >
+          {activePage === "test-chatbot" ? "✕ Exit Test" : "🧪 Test Chatbot"}
+        </button>
+      )}
     </>
   );
 }
