@@ -41,12 +41,18 @@ DHT dht(DHTPIN, DHTTYPE);
 #define SOIL_PIN 34
 #define RAIN_PIN 35
 #define LDR_PIN 36
-#define RAIN_THRESHOLD 3400
+
+// Calibration from this hardware's live readings (see SensorReading.h)
+#define SOIL_DRY_RAW 3400   // probe in dry air  -> 0 %
+#define SOIL_WET_RAW 2000   // probe in water    -> 100 %
+#define RAIN_ON_BELOW 2400  // wet board reads ~1760-1900 -> "Rain"
+#define RAIN_OFF_ABOVE 2700 // dry board reads ~2870-3430 -> back to "Dry"
 
 //======================
 // System Modules Instances
 //======================
-SensorReading sensorReader(dht, SOIL_PIN, RAIN_PIN, LDR_PIN, RAIN_THRESHOLD);
+SensorReading sensorReader(dht, SOIL_PIN, RAIN_PIN, LDR_PIN,
+                           SOIL_DRY_RAW, SOIL_WET_RAW, RAIN_ON_BELOW, RAIN_OFF_ABOVE);
 RamBuffer ramBuf;
 SpiffsStorage storage;
 WebServer server(80);
@@ -299,6 +305,7 @@ void loop()
     lastSensorRead = millis();
 
     // 1. Read Sensor Values
+    sensorReader.update(); // one filtered soil + rain sample per second
     float temperature = sensorReader.getTemperature();
     float humidity = sensorReader.getHumidity();
     float soilPercent = sensorReader.getSoilMoisture();
